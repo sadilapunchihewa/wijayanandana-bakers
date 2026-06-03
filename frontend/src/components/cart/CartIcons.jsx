@@ -16,6 +16,14 @@ export function WhatsAppIcon(props) {
   )
 }
 
+export function FacebookIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <path fill="currentColor" d="M14.1 8.2V6.85c0-.66.44-.81.75-.81h1.9V3.12L14.13 3.1c-2.9 0-3.56 2.17-3.56 3.56V8.2H8.25v3.01h2.32v7.69h3.1v-7.69h2.6l.35-3.01H14.1Z" />
+    </svg>
+  )
+}
+
 export function TrashIcon(props) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>

@@ -154,6 +154,8 @@ export default function Register() {
             onBlur={() => setTouched((current) => ({ ...current, email: true }))}
             onChange={(event) => updateField('email', event.target.value)}
             autoComplete="email"
+            autoCapitalize="none"
+            inputMode="email"
             error={touched.email ? errors.email : ''}
           />
 

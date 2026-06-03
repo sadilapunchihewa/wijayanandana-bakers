@@ -6,7 +6,7 @@ import logoImg from '../assets/images/logo.png.jpg'
 import storyImg from '../assets/images/wijaya nandana hotel 02.jpg'
 import { CartIcon, WhatsAppIcon } from '../components/cart/CartIcons'
 import { useCart } from '../context/useCart'
-import { bakeryCategories, getBakeryProducts, getMeals, mealCategories } from '../services/adminService'
+import { bakeryCategories, createReview, getBakeryProducts, getMeals, getReviews, mealCategories } from '../services/adminService'
 
 const imageBank = {
   breakfast: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=1200&q=85',
@@ -56,10 +56,22 @@ const fallbackBakery = [
   { productName: 'Fresh Juice', category: 'Beverages', description: 'Seasonal tropical fruit juice made fresh to order.', price: 420, image: imageBank.coffee, rating: 4.7, available: true },
 ]
 
-const reviews = [
-  ['Nethmi Perera', 'The bakery feels premium but still tastes like home. Their fish buns and ribbon cake are always fresh.'],
-  ['Dilan Silva', 'Breakfast, lunch and dinner in one place. The ordering experience feels modern and very easy to scan.'],
-  ['Sachini Fernando', 'The cakes look elegant, the kottu is comforting, and the brand finally feels as good online as it tastes.'],
+const fallbackReviews = [
+  {
+    name: 'Nethmi Perera',
+    review: 'The bakery feels premium but still tastes like home. Their fish buns and ribbon cake are always fresh.',
+    rating: 5.0,
+  },
+  {
+    name: 'Dilan Silva',
+    review: 'Breakfast, lunch and dinner in one place. The ordering experience feels modern and very easy to scan.',
+    rating: 5.0,
+  },
+  {
+    name: 'Sachini Fernando',
+    review: 'The cakes look elegant, the kottu is comforting, and the brand finally feels as good online as it tastes.',
+    rating: 5.0,
+  },
 ]
 
 const timeline = [
@@ -74,6 +86,12 @@ const stats = [
   ['50k+', 'Happy Customers'],
   ['400+', 'Daily Orders'],
   ['03', 'Bakery Branches'],
+]
+
+const contactDetails = [
+  ['Landline', '036 2266121', 'tel:0362266121'],
+  ['WhatsApp', '077 215 8687', 'https://wa.me/94772158687?text=Hello%20Wijayanandana%20Bakers%2C%20I%20would%20like%20to%20place%20an%20order.'],
+  ['Email', 'wijayanandanabakers@gmail.com', 'mailto:wijayanandanabakers@gmail.com'],
 ]
 
 const fadeUp = {
@@ -187,7 +205,7 @@ function Hero() {
           <motion.div animate={{ y: [0, 15, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }} className="absolute bottom-4 left-0 rounded-[1.6rem] border border-white/65 bg-white/78 p-5 shadow-[0_24px_70px_rgba(31,41,55,0.16)] backdrop-blur-2xl">
             <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#DC2626]">Freshly baked</p>
             <p className="mt-2 text-2xl font-extrabold">Bread, buns & cakes</p>
-            <p className="mt-1 text-sm text-[#6B4A2A]">Open daily from 6.00 AM</p>
+            <p className="mt-1 text-sm text-[#6B4A2A]">Open daily from 5.00 AM</p>
           </motion.div>
           <motion.div animate={{ y: [0, -12, 0] }} transition={{ duration: 5.8, repeat: Infinity, ease: 'easeInOut' }} className="absolute right-0 top-0 rounded-full bg-[#1F2937] px-5 py-4 text-sm font-extrabold text-white shadow-[0_0_42px_rgba(220,38,38,0.28)]">
             Bakery + Meals
@@ -537,16 +555,151 @@ function HistorySection() {
 }
 
 function Reviews() {
+  const [customerReviews, setCustomerReviews] = useState([])
+  const [formOpen, setFormOpen] = useState(false)
+  const [reviewForm, setReviewForm] = useState({
+    customerName: '',
+    rating: 5,
+    review: '',
+  })
+  const [reviewMessage, setReviewMessage] = useState('')
+  const [submittingReview, setSubmittingReview] = useState(false)
+
+  useEffect(() => {
+    getReviews()
+      .then((items) => setCustomerReviews(items))
+      .catch(() => setCustomerReviews([]))
+  }, [])
+
+  const visibleReviews = customerReviews.length ? customerReviews : fallbackReviews
+
+  const updateReviewField = (field, value) => {
+    setReviewForm((current) => ({ ...current, [field]: value }))
+    setReviewMessage('')
+  }
+
+  const submitReview = async (event) => {
+    event.preventDefault()
+    const customerName = reviewForm.customerName.trim()
+    const review = reviewForm.review.trim()
+
+    if (!customerName || !review) {
+      setReviewMessage('Please add your name and review.')
+      return
+    }
+
+    try {
+      setSubmittingReview(true)
+      const savedReview = await createReview({
+        customerName,
+        review,
+        rating: Number(reviewForm.rating),
+      })
+      setCustomerReviews((current) => [savedReview, ...current])
+      setReviewForm({ customerName: '', rating: 5, review: '' })
+      setReviewMessage('Thank you. Your review has been added.')
+      setFormOpen(false)
+    } catch (error) {
+      setReviewMessage(error.message || 'Unable to add your review right now.')
+    } finally {
+      setSubmittingReview(false)
+    }
+  }
+
   return (
-    <section className="px-4 py-20 sm:px-6 lg:px-8">
+    <section id="reviews" className="px-4 py-20 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <SectionTitle eyebrow="Customer reviews slider" title="Local love with a premium ordering feel." text="Animated review cards for the people who come back for cakes, short eats and daily meals." />
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <SectionTitle eyebrow="Customer reviews" title="Customer reviews, names and ratings." text="Honest feedback from customers who come back for cakes, short eats and daily meals." />
+          <motion.button
+            type="button"
+            whileHover={{ y: -3 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={() => setFormOpen((open) => !open)}
+            className="w-fit rounded-full bg-gradient-to-r from-[#D97706] to-[#F59E0B] px-6 py-4 text-sm font-extrabold uppercase tracking-[0.14em] text-white shadow-[0_18px_44px_rgba(217,119,6,0.24)]"
+          >
+            {formOpen ? 'Close form' : 'Add review'}
+          </motion.button>
+        </div>
+
+        {formOpen && (
+          <motion.form
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            onSubmit={submitReview}
+            className="mt-8 grid gap-4 rounded-[1.5rem] border border-[#FED7AA] bg-white/78 p-5 shadow-[0_20px_70px_rgba(217,119,6,0.12)] backdrop-blur-xl lg:grid-cols-[1fr_auto]"
+          >
+            <div className="grid gap-4 md:grid-cols-[0.8fr_1.2fr]">
+              <label className="block">
+                <span className="mb-2 block text-xs font-extrabold uppercase tracking-[0.18em] text-[#D97706]">Name</span>
+                <input
+                  required
+                  value={reviewForm.customerName}
+                  onChange={(event) => updateReviewField('customerName', event.target.value)}
+                  placeholder="Your name"
+                  className="min-h-14 w-full rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] px-4 text-sm font-semibold outline-none focus:border-[#D97706]"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-2 block text-xs font-extrabold uppercase tracking-[0.18em] text-[#D97706]">Review</span>
+                <textarea
+                  required
+                  value={reviewForm.review}
+                  onChange={(event) => updateReviewField('review', event.target.value)}
+                  placeholder="Write your experience..."
+                  className="min-h-28 w-full resize-none rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] px-4 py-3 text-sm font-semibold leading-6 outline-none focus:border-[#D97706]"
+                />
+              </label>
+            </div>
+            <div className="flex flex-col justify-between gap-4">
+              <div>
+                <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#D97706]">Rating</p>
+                <div className="flex gap-2">
+                  {[1, 2, 3, 4, 5].map((rating) => (
+                    <button
+                      key={rating}
+                      type="button"
+                      onClick={() => updateReviewField('rating', rating)}
+                      className={`flex h-11 w-11 items-center justify-center rounded-full text-sm font-extrabold transition ${Number(reviewForm.rating) === rating ? 'bg-[#1F2937] text-white' : 'bg-[#FFF7ED] text-[#D97706] hover:bg-[#F59E0B] hover:text-white'}`}
+                    >
+                      {rating}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button
+                type="submit"
+                disabled={submittingReview}
+                className="rounded-2xl bg-[#1F2937] px-6 py-4 text-sm font-extrabold uppercase tracking-[0.14em] text-white transition hover:-translate-y-0.5 disabled:opacity-60"
+              >
+                {submittingReview ? 'Adding...' : 'Submit'}
+              </button>
+            </div>
+            {reviewMessage && (
+              <p className="rounded-2xl bg-[#FFF7ED] px-4 py-3 text-sm font-bold text-[#7C2D12] lg:col-span-2">{reviewMessage}</p>
+            )}
+          </motion.form>
+        )}
+
+        {!formOpen && reviewMessage && (
+          <p className="mt-6 w-fit rounded-2xl bg-[#FFF7ED] px-4 py-3 text-sm font-bold text-[#7C2D12]">{reviewMessage}</p>
+        )}
+
         <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {reviews.map(([name, quote], index) => (
-            <motion.figure key={name} animate={{ y: index === 1 ? [0, -10, 0] : [0, 8, 0] }} transition={{ duration: 5 + index, repeat: Infinity, ease: 'easeInOut' }} className="rounded-[1.5rem] border border-white/80 bg-white/72 p-6 shadow-[0_20px_70px_rgba(217,119,6,0.12)] backdrop-blur-xl">
-              <div className="text-sm font-extrabold text-[#F59E0B]">Rating 5.0</div>
-              <blockquote className="mt-5 text-lg font-bold leading-8">"{quote}"</blockquote>
-              <figcaption className="mt-6 text-sm font-extrabold text-[#D97706]">{name}</figcaption>
+          {visibleReviews.map((item, index) => (
+            <motion.figure key={item._id || item.name || item.customerName} animate={{ y: index === 1 ? [0, -10, 0] : [0, 8, 0] }} transition={{ duration: 5 + index, repeat: Infinity, ease: 'easeInOut' }} className="rounded-[1.5rem] border border-white/80 bg-white/72 p-6 shadow-[0_20px_70px_rgba(217,119,6,0.12)] backdrop-blur-xl">
+              <div className="flex items-center justify-between gap-4">
+                <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#D97706]">Rating</p>
+                <p className="rounded-full bg-[#FFF7ED] px-3 py-1 text-sm font-extrabold text-[#F59E0B]">{Number(item.rating || 5).toFixed(1)}</p>
+              </div>
+              <blockquote className="mt-5">
+                <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#D97706]">Review</p>
+                <p className="mt-3 text-lg font-bold leading-8">"{item.review}"</p>
+              </blockquote>
+              <figcaption className="mt-6">
+                <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#D97706]">Customer</p>
+                <p className="mt-2 text-sm font-extrabold text-[#1F2937]">{item.customerName || item.name}</p>
+              </figcaption>
             </motion.figure>
           ))}
         </div>
@@ -579,16 +732,39 @@ function ContactPanel() {
       <div className="mx-auto max-w-7xl rounded-[2rem] border border-[#FED7AA] bg-[#FFF7ED] p-6 shadow-[0_24px_80px_rgba(217,119,6,0.12)]">
         <div className="grid gap-8 lg:grid-cols-[0.8fr_1fr]">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-[#D97706]">Opening hours</p>
-            <h2 className="mt-3 font-display text-4xl font-extrabold">Fresh bakery and meals from 6.00 AM to 10.00 PM.</h2>
-            <p className="mt-4 text-[#6B4A2A]">Anguruwella, Ruwanwella | Bakery, restaurant, dine-in, takeaway and event orders.</p>
+            <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-[#D97706]">Contact us</p>
+            <h2 className="mt-3 font-display text-4xl font-extrabold">Fresh bakery and meals from 5.00 AM to 9.00 PM.</h2>
+            <p className="mt-4 text-[#6B4A2A]">
+              Anguruwella, Ruwanwella | Bakery, restaurant, dine-in, takeaway and event orders.
+            </p>
+            <a
+              href="https://wa.me/94772158687?text=Hello%20Wijayanandana%20Bakers%2C%20I%20would%20like%20to%20place%20an%20order."
+              target="_blank"
+              rel="noreferrer"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#128C3A] to-[#25D366] px-6 py-4 text-sm font-extrabold uppercase tracking-[0.14em] text-white shadow-[0_18px_44px_rgba(34,197,94,0.24)] transition hover:-translate-y-0.5"
+            >
+              <WhatsAppIcon className="h-5 w-5" />
+              Order on WhatsApp
+            </a>
           </div>
-          <form onSubmit={(event) => event.preventDefault()} className="grid gap-3 sm:grid-cols-2">
-            <input className={inputClass} placeholder="Name" />
-            <input className={inputClass} placeholder="Phone" />
-            <input className={`${inputClass} sm:col-span-2`} placeholder="Bread, cake, lunch order or dinner table" />
-            <button className="rounded-full bg-[#DC2626] px-6 py-4 font-extrabold text-white shadow-[0_18px_44px_rgba(220,38,38,0.25)] sm:col-span-2">Send Request</button>
-          </form>
+          <div className="grid gap-3">
+            {contactDetails.map(([label, value, href]) => (
+              <a
+                key={label}
+                href={href}
+                target={href.startsWith('http') ? '_blank' : undefined}
+                rel={href.startsWith('http') ? 'noreferrer' : undefined}
+                className="flex flex-col justify-between gap-2 rounded-[1.3rem] border border-[#FED7AA] bg-white px-5 py-4 shadow-[0_14px_34px_rgba(217,119,6,0.08)] transition hover:-translate-y-0.5 hover:border-[#D97706] sm:flex-row sm:items-center"
+              >
+                <span className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#D97706]">{label}</span>
+                <span className="break-all text-base font-extrabold text-[#1F2937]">{value}</span>
+              </a>
+            ))}
+            <div className="rounded-[1.3rem] border border-[#FED7AA] bg-[#1F2937] px-5 py-4 text-white">
+              <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#F59E0B]">Opening hours</p>
+              <p className="mt-2 text-base font-extrabold">Daily 5.00 AM - 9.00 PM</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -649,5 +825,3 @@ function SearchIcon(props) {
     </svg>
   )
 }
-
-const inputClass = 'min-h-14 rounded-[1rem] border border-[#FED7AA] bg-white px-4 text-sm font-semibold outline-none transition placeholder:text-[#9A6B42] focus:border-[#D97706]'

@@ -9,6 +9,7 @@ import productRoutes from "./routers/productRoutes.js";
 import orderRoutes from "./routers/orderRoutes.js";
 import mealRoutes from "./routers/mealRoutes.js";
 import bakeryProductRoutes from "./routers/bakeryProductRoutes.js";
+import reviewRoutes from "./routers/reviewRoutes.js";
 
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
@@ -29,6 +30,7 @@ app.use("/api/products", productRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/meals", mealRoutes);
 app.use("/api/bakery-products", bakeryProductRoutes);
+app.use("/api/reviews", reviewRoutes);
 
 
 // MongoDB Connection

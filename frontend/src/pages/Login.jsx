@@ -1,12 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import AuthField from '../components/auth/AuthField'
 import {
   IconEye,
   IconEyeOff,
-  IconFacebook,
-  IconGoogle,
   IconLock,
   IconMail,
   IconSpinner,
@@ -17,11 +15,14 @@ import logoImg from '../assets/images/logo.png.jpg'
 import { useAuth } from '../context/authContextCore'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
 
 export default function Login() {
-  const { login, isAuthenticated } = useAuth()
+  const { login, loginWithGoogle, isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const redirectPath = location.state?.from?.pathname || '/'
+  const googleButtonRef = useRef(null)
   const [form, setForm] = useState({ email: '', password: '', remember: true })
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -45,6 +46,77 @@ export default function Login() {
     }
   }, [isAuthenticated, navigate])
 
+  const handleGoogleCredential = useCallback(
+    async (response) => {
+      if (!response?.credential) {
+        setToast({ message: 'Google did not return a login credential. Please try again.', tone: 'error' })
+        return
+      }
+
+      setSubmitting(true)
+      setToast({ message: '', tone: 'error' })
+
+      try {
+        await loginWithGoogle(response.credential)
+        setToast({ message: 'Google login successful. Taking you in...', tone: 'success' })
+        navigate(redirectPath, { replace: true })
+      } catch (err) {
+        setToast({
+          message: err?.response?.data?.message || err.message || 'Google login failed. Please try again.',
+          tone: 'error',
+        })
+        setSubmitting(false)
+      }
+    },
+    [loginWithGoogle, navigate, redirectPath],
+  )
+
+  useEffect(() => {
+    if (!googleClientId || !googleButtonRef.current) return undefined
+
+    let cancelled = false
+
+    const renderGoogleButton = () => {
+      if (cancelled || !window.google?.accounts?.id || !googleButtonRef.current) return
+
+      window.google.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: handleGoogleCredential,
+      })
+      googleButtonRef.current.innerHTML = ''
+      window.google.accounts.id.renderButton(googleButtonRef.current, {
+        theme: 'outline',
+        size: 'large',
+        shape: 'pill',
+        text: 'signin_with',
+        width: 210,
+      })
+    }
+
+    if (window.google?.accounts?.id) {
+      renderGoogleButton()
+      return () => {
+        cancelled = true
+      }
+    }
+
+    const script = document.createElement('script')
+    script.src = 'https://accounts.google.com/gsi/client'
+    script.async = true
+    script.defer = true
+    script.onload = renderGoogleButton
+    script.onerror = () => {
+      if (!cancelled) {
+        setToast({ message: 'Unable to load Google login. Check your internet connection.', tone: 'error' })
+      }
+    }
+    document.head.appendChild(script)
+
+    return () => {
+      cancelled = true
+    }
+  }, [handleGoogleCredential])
+
   const updateField = (field, value) => {
     setForm((current) => ({ ...current, [field]: value }))
     if (toast.message) setToast({ message: '', tone: 'error' })
@@ -65,8 +137,7 @@ export default function Login() {
     try {
       await login({ email: form.email.trim(), password: form.password })
       setToast({ message: 'Login successful. Taking you in...', tone: 'success' })
-      const redirectTo = location.state?.from?.pathname || '/'
-      navigate(redirectTo, { replace: true })
+      navigate(redirectPath, { replace: true })
     } catch (err) {
       setToast({
         message: err?.response?.data?.message || err.message || 'Login failed. Please try again.',
@@ -114,6 +185,8 @@ export default function Login() {
             onBlur={() => setTouched((current) => ({ ...current, email: true }))}
             onChange={(event) => updateField('email', event.target.value)}
             autoComplete="email"
+            autoCapitalize="none"
+            inputMode="email"
             error={touched.email ? errors.email : ''}
           />
 
@@ -172,36 +245,24 @@ export default function Login() {
           </motion.button>
         </form>
 
-        <div className="my-6 flex items-center gap-3">
-          <span className="h-px flex-1 bg-[#ead9bf]" />
-          <span className="text-[0.68rem] font-black uppercase tracking-[0.22em] text-[#a98665]">
-            Or continue with
-          </span>
-          <span className="h-px flex-1 bg-[#ead9bf]" />
-        </div>
+        {googleClientId && (
+          <>
+            <div className="my-6 flex items-center gap-3">
+              <span className="h-px flex-1 bg-[#ead9bf]" />
+              <span className="text-[0.68rem] font-black uppercase tracking-[0.22em] text-[#a98665]">
+                Or continue with
+              </span>
+              <span className="h-px flex-1 bg-[#ead9bf]" />
+            </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-[#ead9bf] bg-white/70 text-sm font-black text-[#3A221A] shadow-sm transition hover:-translate-y-0.5 hover:bg-white"
-          >
-            <IconGoogle className="h-5 w-5" />
-            Google
-          </button>
-          <button
-            type="button"
-            className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-[#ead9bf] bg-white/70 text-sm font-black text-[#3A221A] shadow-sm transition hover:-translate-y-0.5 hover:bg-white"
-          >
-            <IconFacebook className="h-5 w-5" />
-            Facebook
-          </button>
-        </div>
+            <div className="flex h-12 items-center justify-center overflow-hidden rounded-2xl border border-[#ead9bf] bg-white/70 shadow-sm">
+              <div ref={googleButtonRef} />
+            </div>
+          </>
+        )}
 
         <p className="mt-6 text-center text-sm font-semibold text-[#7a5b45]">
-          New to Wijayanandana Bakers?{' '}
-          <Link to="/register" className="font-black text-[#A16207] transition hover:text-[#7C2D12]">
-            Create an account
-          </Link>
+          Customer orders are accepted directly through WhatsApp.
         </p>
       </motion.div>
     </AuthShell>

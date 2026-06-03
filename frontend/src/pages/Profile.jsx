@@ -62,6 +62,8 @@ export default function Profile() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                autoCapitalize="none"
+                inputMode="email"
                 className="w-full rounded-2xl border border-[#e2d2b8] bg-white/70 px-3 py-2.5 text-sm text-[#3a2518] focus:border-[#d4af37] focus:outline-none"
                 required
               />

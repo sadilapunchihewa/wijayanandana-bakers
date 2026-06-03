@@ -12,7 +12,7 @@ const floatTransition = {
 }
 
 export default function AuthShell({ children, mode }) {
-  const isRegister = mode === 'register'
+  const isLogin = mode === 'login'
 
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-[#160f0b] text-[#3A221A]">
@@ -51,10 +51,10 @@ export default function AuthShell({ children, mode }) {
               </span>
             </Link>
             <Link
-              to={isRegister ? '/login' : '/register'}
+              to="/"
               className="rounded-full border border-white/15 bg-white/10 px-5 py-2.5 text-xs font-extrabold uppercase tracking-[0.18em] text-[#FFF7ED] backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-white/15"
             >
-              {isRegister ? 'Login' : 'Join'}
+              Website
             </Link>
           </nav>
 
@@ -82,7 +82,7 @@ export default function AuthShell({ children, mode }) {
                   transition={{ delay: 0.25 }}
                   className="mt-4 max-w-xl font-display text-5xl font-black leading-[1.02] text-[#FFF7ED]"
                 >
-                  {isRegister ? 'Create your bakery profile with confidence.' : 'Welcome back to the bakery console.'}
+                  {isLogin ? 'Welcome back to the bakery console.' : 'Create your bakery profile with confidence.'}
                 </motion.h1>
                 <motion.p
                   initial={{ opacity: 0, y: 16 }}
@@ -90,9 +90,9 @@ export default function AuthShell({ children, mode }) {
                   transition={{ delay: 0.35 }}
                   className="mt-4 max-w-lg text-sm leading-6 text-[#FFE8C7]/88"
                 >
-                  {isRegister
-                    ? 'A refined account experience for warm breads, cakes, short eats, and guest orders.'
-                    : 'Manage premium daily selections, orders, and customer moments with a polished secure sign in.'}
+                  {isLogin
+                    ? 'Manage premium daily selections, orders, and customer moments with a polished secure sign in.'
+                    : 'A refined account experience for warm breads, cakes, short eats, and guest orders.'}
                 </motion.p>
               </div>
             </motion.div>
@@ -128,8 +128,8 @@ export default function AuthShell({ children, mode }) {
                   Wijayanandana
                 </span>
               </Link>
-              <Link to={isRegister ? '/login' : '/register'} className="rounded-full bg-[#3A221A] px-4 py-2 text-xs font-black uppercase tracking-[0.14em] text-[#FFF7ED]">
-                {isRegister ? 'Login' : 'Join'}
+              <Link to="/" className="rounded-full bg-[#3A221A] px-4 py-2 text-xs font-black uppercase tracking-[0.14em] text-[#FFF7ED]">
+                Website
               </Link>
             </div>
             {children}

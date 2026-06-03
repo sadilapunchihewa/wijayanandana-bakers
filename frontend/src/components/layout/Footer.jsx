@@ -80,9 +80,9 @@ export default function Footer() {
           <div>
             <p className="text-[0.7rem] font-bold uppercase tracking-[0.26em] text-[#E8C56A]">Hours</p>
             <p className="mt-4 text-sm leading-7 text-[#ead9c1]/76">
-              Bakery 6.00 AM - 10.00 PM
+              Bakery 5.00 AM - 9.00 PM
               <br />
-              Meals 6.00 AM - 10.00 PM
+              Meals 5.00 AM - 9.00 PM
             </p>
           </div>
           <div>

@@ -96,3 +96,15 @@ export async function updateOrder(id, payload) {
   if (!data?.success) throw new Error(data?.message || 'Unable to update order')
   return data.order
 }
+
+export async function getReviews(params = {}) {
+  const { data } = await apiClient.get('/reviews', { params })
+  if (!data?.success) throw new Error(data?.message || 'Unable to load reviews')
+  return data.reviews
+}
+
+export async function createReview(payload) {
+  const { data } = await apiClient.post('/reviews', payload)
+  if (!data?.success) throw new Error(data?.message || 'Unable to add review')
+  return data.review
+}

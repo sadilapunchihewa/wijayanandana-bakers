@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import {
   getProfileRequest,
+  googleLoginRequest,
   loginRequest,
   registerRequest,
   updateProfileRequest,
@@ -70,6 +71,18 @@ export function AuthProvider({ children }) {
     return response
   }, [])
 
+  const loginWithGoogle = useCallback(async (credential) => {
+    const response = await googleLoginRequest({ credential })
+    const payload = {
+      token: response.token,
+      user: response.user,
+    }
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
+    setToken(response.token)
+    setUser(response.user)
+    return response
+  }, [])
+
   const register = useCallback(async (credentials) => {
     const response = await registerRequest(credentials)
     const payload = {
@@ -120,12 +133,13 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(token),
       isAdmin: Boolean(token && isAdminEmail(user?.email)),
       login,
+      loginWithGoogle,
       register,
       refreshProfile,
       updateProfile,
       logout,
     }),
-    [login, loading, logout, refreshProfile, register, token, updateProfile, user],
+    [login, loading, loginWithGoogle, logout, refreshProfile, register, token, updateProfile, user],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

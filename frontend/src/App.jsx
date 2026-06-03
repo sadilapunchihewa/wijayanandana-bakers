@@ -1,4 +1,4 @@
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
 import WhatsAppButton from './components/common/WhatsAppButton'
@@ -11,8 +11,6 @@ import AdminRoute from './components/common/AdminRoute'
 import Home from './pages/Home'
 import Cart from './pages/Cart'
 import Login from './pages/Login'
-import Register from './pages/Register'
-import Profile from './pages/Profile'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AddProduct from './pages/admin/AddProduct'
@@ -26,7 +24,7 @@ import AdminPlaceholder from './pages/admin/AdminPlaceholder'
 
 function App() {
   const location = useLocation()
-  const authPage = ['/login', '/register'].includes(location.pathname)
+  const authPage = location.pathname === '/login'
   const adminPage = location.pathname.startsWith('/admin')
 
   return (
@@ -37,15 +35,8 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route
-            path="/profile"
-            element={
-              <ProtectedRoute>
-                <Profile />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/register" element={<Navigate to="/" replace />} />
+          <Route path="/profile" element={<Navigate to="/" replace />} />
           <Route
             path="/admin"
             element={
