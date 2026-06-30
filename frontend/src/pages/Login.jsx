@@ -18,7 +18,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
 
 export default function Login() {
-  const { login, loginWithGoogle, isAuthenticated } = useAuth()
+  const { login, loginWithGoogle, isAuthenticated, isAdmin } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const redirectPath = location.state?.from?.pathname || '/'
@@ -40,11 +40,19 @@ export default function Login() {
     return next
   }, [form])
 
+  const getLoginDestination = useCallback(
+    (user) => {
+      if (user?.isAdmin) return '/admin'
+      return redirectPath.startsWith('/admin') ? '/' : redirectPath
+    },
+    [redirectPath],
+  )
+
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/', { replace: true })
+      navigate(isAdmin ? '/admin' : '/', { replace: true })
     }
-  }, [isAuthenticated, navigate])
+  }, [isAdmin, isAuthenticated, navigate])
 
   const handleGoogleCredential = useCallback(
     async (response) => {
@@ -57,9 +65,9 @@ export default function Login() {
       setToast({ message: '', tone: 'error' })
 
       try {
-        await loginWithGoogle(response.credential)
+        const authResponse = await loginWithGoogle(response.credential)
         setToast({ message: 'Google login successful. Taking you in...', tone: 'success' })
-        navigate(redirectPath, { replace: true })
+        navigate(getLoginDestination(authResponse.user), { replace: true })
       } catch (err) {
         setToast({
           message: err?.response?.data?.message || err.message || 'Google login failed. Please try again.',
@@ -68,7 +76,7 @@ export default function Login() {
         setSubmitting(false)
       }
     },
-    [loginWithGoogle, navigate, redirectPath],
+    [getLoginDestination, loginWithGoogle, navigate],
   )
 
   useEffect(() => {
@@ -135,9 +143,9 @@ export default function Login() {
     setToast({ message: '', tone: 'error' })
 
     try {
-      await login({ email: form.email.trim(), password: form.password })
+      const response = await login({ email: form.email.trim(), password: form.password })
       setToast({ message: 'Login successful. Taking you in...', tone: 'success' })
-      navigate(redirectPath, { replace: true })
+      navigate(getLoginDestination(response.user), { replace: true })
     } catch (err) {
       setToast({
         message: err?.response?.data?.message || err.message || 'Login failed. Please try again.',

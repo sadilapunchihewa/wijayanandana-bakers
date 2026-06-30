@@ -16,12 +16,38 @@ dns.setServers(["8.8.8.8", "1.1.1.1"]);
 dotenv.config();
 
 const app = express();
+const PORT = process.env.PORT || 5000;
+const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/wijayanandanaDB";
+const mongoOptions = {
+    serverSelectionTimeoutMS: 15000,
+};
 
+if (process.env.MONGO_TLS_ALLOW_INVALID_CERTIFICATES === "true") {
+    mongoOptions.tlsAllowInvalidCertificates = true;
+}
 
 // Middleware
 app.use(cors());
 app.use(express.json());
 
+app.get("/api/health", (req, res) => {
+    res.status(200).json({
+        success: true,
+        server: "online",
+        database: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+    });
+});
+
+app.use("/api", (req, res, next) => {
+    if (mongoose.connection.readyState !== 1) {
+        return res.status(503).json({
+            success: false,
+            message: "Database unavailable. Check your MongoDB connection and try again.",
+        });
+    }
+
+    next();
+});
 
 // Routes
 app.use("/api/auth", authRoutes);
@@ -32,19 +58,14 @@ app.use("/api/meals", mealRoutes);
 app.use("/api/bakery-products", bakeryProductRoutes);
 app.use("/api/reviews", reviewRoutes);
 
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
 
 // MongoDB Connection
-const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/wijayanandanaDB";
-
-mongoose.connect(MONGO_URI)
+mongoose.connect(MONGO_URI, mongoOptions)
 .then(() => {
-    console.log("✅ MongoDB Connected");
-
-    const PORT = process.env.PORT || 5000;
-
-    app.listen(PORT, () => {
-        console.log(`🚀 Server running on port ${PORT}`);
-    });
+    console.log("MongoDB connected");
 })
 .catch((error) => {
     console.error("MongoDB connection failed:", error.message);

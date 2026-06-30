@@ -5,7 +5,8 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "start": "nodemon server.js"
+    "start": "nodemon server.js",
+    "reset-admin-password": "node --use-system-ca scripts/resetAdminPassword.js"
   },
   "keywords": [],
   "author": "",
