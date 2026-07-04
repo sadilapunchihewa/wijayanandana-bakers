@@ -3,6 +3,8 @@ import mongoose from "mongoose";
 import dns from "dns";
 import dotenv from "dotenv";
 import cors from "cors";
+
+dns.setDefaultResultOrder("ipv4first");
 import authRoutes from "./routers/authRoutes.js";
 import userRoutes from "./routers/userRoutes.js";
 import productRoutes from "./routers/productRoutes.js";
@@ -10,8 +12,6 @@ import orderRoutes from "./routers/orderRoutes.js";
 import mealRoutes from "./routers/mealRoutes.js";
 import bakeryProductRoutes from "./routers/bakeryProductRoutes.js";
 import reviewRoutes from "./routers/reviewRoutes.js";
-
-dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 dotenv.config();
 
