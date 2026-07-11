@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { bakeryCategories, createBakeryProduct } from '../../services/adminService'
 
 const emptyForm = {
@@ -17,6 +17,7 @@ export default function AddBakeryProduct() {
   const [preview, setPreview] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
 
   const updateField = (field, value) => setForm((current) => ({ ...current, [field]: value }))
 
@@ -44,15 +45,40 @@ export default function AddBakeryProduct() {
       setForm(emptyForm)
       setPreview('')
       setMessage('Bakery product added successfully.')
+      setSuccessMessage('Bakery item added successfully.')
+      window.setTimeout(() => setSuccessMessage(''), 3500)
     } catch (error) {
-      setMessage(error.message || 'Unable to add bakery product.')
+      setMessage(
+        error?.response?.status === 401
+          ? 'Your login session has expired. Please sign in again.'
+          : error.message || 'Unable to add bakery product.',
+      )
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-6 xl:grid-cols-[0.82fr_1.18fr] xl:items-start">
+    <>
+      <AnimatePresence>
+        {successMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: -18, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.96 }}
+            className="fixed right-5 top-5 z-[100] flex max-w-sm items-center gap-3 rounded-2xl border border-[#BBF7D0] bg-white px-5 py-4 text-[#166534] shadow-[0_20px_60px_rgba(22,101,52,0.20)]"
+            role="status"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-lg font-black">✓</span>
+            <div>
+              <p className="font-extrabold">Success</p>
+              <p className="text-sm font-medium text-[#166534]/80">{successMessage}</p>
+            </div>
+            <button type="button" onClick={() => setSuccessMessage('')} className="ml-1 text-lg font-bold text-[#166534]/70 hover:text-[#166534]" aria-label="Close success message">×</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <form onSubmit={handleSubmit} className="grid gap-6 xl:grid-cols-[0.82fr_1.18fr] xl:items-start">
       <motion.section initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="rounded-[34px] border border-[#ead9bf] bg-[#fffaf2]/96 p-6 shadow-[0_24px_70px_rgba(0,0,0,0.14)]">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D97706]">New bakery product</p>
         <h1 className="mt-2 font-display text-5xl font-extrabold text-[#1F2937]">Add bakery item</h1>
@@ -112,7 +138,8 @@ export default function AddBakeryProduct() {
           {submitting ? 'Uploading...' : 'Upload Bakery Item'}
         </motion.button>
       </motion.section>
-    </form>
+      </form>
+    </>
   )
 }
 

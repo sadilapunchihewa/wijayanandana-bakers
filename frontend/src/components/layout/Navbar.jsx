@@ -14,6 +14,7 @@ const navItems = [
   { href: '#hero', label: 'Home' },
   { href: '#meals', label: 'Meals' },
   { href: '#bakery', label: 'Bakery' },
+  { href: '#cakes', label: 'Cakes' },
   { href: '#history', label: 'Story' },
   { href: '#reviews', label: 'Review' },
   { href: '#contact', label: 'Contact' },

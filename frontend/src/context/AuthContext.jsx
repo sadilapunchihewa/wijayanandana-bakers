@@ -47,8 +47,12 @@ export function AuthProvider({ children }) {
           JSON.stringify({ token: initialAuth.token, user: freshUser }),
         )
       })
-      .catch(() => {
-        // Keep the cached user so a temporary API outage does not force logout.
+      .catch((error) => {
+        if (error?.response?.status === 401) {
+          window.localStorage.removeItem(STORAGE_KEY)
+          setToken(null)
+          setUser(null)
+        }
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -58,6 +62,16 @@ export function AuthProvider({ children }) {
       active = false
     }
   }, [initialAuth.token])
+
+  useEffect(() => {
+    const handleExpiredSession = () => {
+      setToken(null)
+      setUser(null)
+    }
+
+    window.addEventListener('wijaya:auth-expired', handleExpiredSession)
+    return () => window.removeEventListener('wijaya:auth-expired', handleExpiredSession)
+  }, [])
 
   const login = useCallback(async (credentials) => {
     const response = await loginRequest(credentials)

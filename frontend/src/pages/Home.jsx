@@ -4,6 +4,7 @@ import breadImg from '../assets/images/bread.jpg'
 import heroImg from '../assets/images/home.jpg'
 import logoImg from '../assets/images/logo.png.jpg'
 import storyImg from '../assets/images/wijaya nandana hotel 02.jpg'
+import hotelOneImg from '../assets/images/hotel1.jpeg'
 import { CartIcon, WhatsAppIcon } from '../components/cart/CartIcons'
 import { useCart } from '../context/useCart'
 import { bakeryCategories, createReview, getBakeryProducts, getMeals, getReviews, mealCategories } from '../services/adminService'
@@ -139,6 +140,7 @@ export default function Home() {
   return (
     <main className="overflow-hidden bg-[#FFF7ED] font-sans text-[#1F2937]">
       <Hero />
+      <HotelExperience />
       <PopularToday meals={allMeals} products={allBakery} />
       <MealsSection
         meals={filteredMeals}
@@ -155,6 +157,7 @@ export default function Home() {
         activeCategory={activeBakeryCategory}
         setActiveCategory={setActiveBakeryCategory}
       />
+      <CakeSection products={allBakery.filter((item) => item.category === 'Cakes')} />
       <FeaturedBakeryProducts products={allBakery} />
       <EasyWhatsAppOrdering />
       <HistorySection />
@@ -169,7 +172,8 @@ export default function Home() {
 function Hero() {
   return (
     <section id="hero" className="relative min-h-screen overflow-hidden px-4 pt-32 sm:px-6 lg:px-8">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_16%_20%,rgba(245,158,11,0.34),transparent_28%),radial-gradient(circle_at_84%_18%,rgba(220,38,38,0.16),transparent_30%),linear-gradient(135deg,#FFF7ED_0%,#FFE7BF_48%,#FFF7ED_100%)]" />
+      <img src={hotelOneImg} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_16%_20%,rgba(255,247,237,0.92),transparent_38%),radial-gradient(circle_at_84%_18%,rgba(217,119,6,0.30),transparent_32%),linear-gradient(90deg,rgba(255,247,237,0.94)_0%,rgba(255,247,237,0.80)_52%,rgba(255,247,237,0.24)_100%)]" />
       <motion.div animate={{ y: [0, -20, 0], scale: [1, 1.04, 1] }} transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }} className="absolute right-[-9rem] top-24 h-[34rem] w-[34rem] rounded-full bg-[#F59E0B]/30 blur-3xl" />
       <motion.div animate={{ y: [0, 18, 0] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }} className="absolute bottom-[-5rem] left-[-10rem] h-[32rem] w-[32rem] rounded-full bg-[#DC2626]/14 blur-3xl" />
 
@@ -211,6 +215,27 @@ function Hero() {
             Bakery + Meals
           </motion.div>
         </div>
+      </div>
+    </section>
+  )
+}
+
+function HotelExperience() {
+  return (
+    <section id="experience" className="relative px-4 py-20 sm:px-6 lg:px-8">
+      <div className="absolute inset-x-0 top-1/2 h-[70%] -translate-y-1/2 bg-[#FDE7C3]/55" />
+      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[#1F2937] shadow-[0_28px_80px_rgba(91,53,21,0.20)] lg:grid lg:grid-cols-2">
+        <motion.div initial={{ opacity: 0, x: -24 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="relative min-h-[340px]">
+          <img src={hotelOneImg} alt="Inside Wijayanandana Hotel and Bakery" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#111827]/72 via-transparent to-transparent" />
+          <p className="absolute bottom-6 left-6 rounded-full bg-white/15 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.18em] text-white backdrop-blur-md">Wijayanandana Hotel</p>
+        </motion.div>
+        <motion.div initial={{ opacity: 0, x: 24 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="flex flex-col justify-center p-8 text-white sm:p-12">
+          <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-[#FCD34D]">Welcome to Wijayanandana</p>
+          <h2 className="mt-4 font-display text-4xl font-extrabold leading-tight sm:text-5xl">Dine in, takeaway, bakery items and meals.</h2>
+          <p className="mt-5 max-w-xl text-lg leading-8 text-white/76">Enjoy fresh bakery favourites and Sri Lankan meals in our welcoming hotel, or order convenient takeaway for home.</p>
+          <a href="#contact" className="mt-7 w-fit rounded-full bg-[#F59E0B] px-6 py-4 text-sm font-extrabold uppercase tracking-[0.14em] text-[#1F2937] transition hover:-translate-y-0.5">Visit or order today</a>
+        </motion.div>
       </div>
     </section>
   )
@@ -274,28 +299,103 @@ function MealsSection({ meals, query, setQuery, activeCategory, setActiveCategor
 }
 
 function BakerySection({ products, query, setQuery, activeCategory, setActiveCategory }) {
+  const bakeryItems = products.filter((item) => item.category !== 'Cakes')
+  const bakeryItemCategories = bakeryCategories.filter((category) => category !== 'Cakes')
+
   return (
-    <section id="bakery" className="px-4 py-20 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        <div className="grid gap-8 lg:grid-cols-[0.72fr_1.28fr] lg:items-end">
-          <SectionTitle eyebrow="Bakery items" title="Premium breads, buns, cakes and tea-time favorites." text="A bakery-first catalog with fast category filters, rich imagery and elegant cards for everyday ordering." />
+    <section id="bakery" className="relative px-4 py-20 sm:px-6 lg:px-8">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(245,158,11,0.20),transparent_28%),linear-gradient(180deg,#FFF7ED_0%,#FDE7C3_100%)]" />
+      <div className="relative mx-auto max-w-7xl rounded-[2.2rem] bg-[#1F2937] p-5 shadow-[0_32px_100px_rgba(44,28,16,0.22)] sm:p-8 lg:p-10">
+        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
+          <div className="max-w-2xl text-white">
+            <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-[#FCD34D]">Bakery items</p>
+            <h2 className="mt-3 font-display text-4xl font-extrabold leading-tight sm:text-5xl">Fresh from our bakery, every day.</h2>
+            <p className="mt-4 leading-7 text-white/72">Browse breads, buns, pastries, snacks and drinks for dine-in or takeaway.</p>
+          </div>
           <SearchAndFilters
             label="Search bakery"
-            placeholder="Search bread, cake, pastry, tea..."
-            categories={bakeryCategories}
+            placeholder="Search bread, buns, pastry, tea..."
+            categories={bakeryItemCategories}
             query={query}
             setQuery={setQuery}
             activeCategory={activeCategory}
             setActiveCategory={setActiveCategory}
           />
         </div>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {products.map((item, index) => (
-            <ProductCard key={item._id || item.productName} item={item} index={index} itemType="bakery" />
-          ))}
-        </div>
+        {bakeryItems.length === 1 ? (
+          <CakeFeature item={bakeryItems[0]} collectionLabel="Wijayanandana Bakery" featuredLabel="Featured bakery item" buttonLabel="Add to cart" />
+        ) : (
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {bakeryItems.map((item, index) => (
+              <ProductCard key={item._id || item.productName} item={item} index={index} itemType="bakery" />
+            ))}
+          </div>
+        )}
       </div>
     </section>
+  )
+}
+
+function CakeSection({ products }) {
+  return (
+    <section id="cakes" className="relative px-4 py-20 sm:px-6 lg:px-8">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(245,158,11,0.20),transparent_28%),linear-gradient(180deg,#FFF7ED_0%,#FDE7C3_100%)]" />
+      <div className="relative mx-auto max-w-7xl rounded-[2.2rem] bg-[#1F2937] p-5 shadow-[0_32px_100px_rgba(44,28,16,0.22)] sm:p-8 lg:p-10">
+        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
+          <div className="max-w-2xl text-white">
+            <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-[#FCD34D]">Cake collection</p>
+            <h2 className="mt-3 font-display text-4xl font-extrabold leading-tight sm:text-5xl">Fresh cakes made with care.</h2>
+            <p className="mt-4 leading-7 text-white/72">Choose from our fresh cakes, classic favourites and rich bakery-made treats.</p>
+          </div>
+          <div className="rounded-[1.5rem] border border-white/12 bg-white/8 p-6 text-white backdrop-blur-xl">
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FCD34D]">Made to order</p>
+            <p className="mt-3 text-lg font-bold leading-7">Select your favourite cake, add it to your cart, and order easily on WhatsApp.</p>
+          </div>
+        </div>
+        {products.length === 1 ? (
+          <CakeFeature item={products[0]} collectionLabel="Wijayanandana Cakes" featuredLabel="Featured cake" buttonLabel="Add cake to cart" />
+        ) : (
+          <div className={`mx-auto mt-10 grid gap-5 ${products.length < 3 ? 'max-w-3xl sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}`}>
+            {products.map((item, index) => (
+              <ProductCard key={item._id || item.productName} item={item} index={index} itemType="bakery" />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+function CakeFeature({ item, collectionLabel, featuredLabel, buttonLabel }) {
+  const { addToCart } = useCart()
+  const title = item.productName
+
+  return (
+    <motion.article initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mt-10 grid overflow-hidden rounded-[2rem] border border-white/15 bg-[#FFF7ED] shadow-[0_30px_90px_rgba(17,8,4,0.34)] lg:grid-cols-[1.08fr_0.92fr]">
+      <div className="relative min-h-[360px] overflow-hidden sm:min-h-[440px]">
+        <img src={item.image || imageBank.cake} alt={title} className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#20120D]/72 via-transparent to-transparent" />
+        <span className="absolute left-6 top-6 rounded-full bg-[#F59E0B] px-4 py-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#1F2937]">{item.available === false ? 'Sold out' : 'Available today'}</span>
+        <p className="absolute bottom-6 left-6 text-sm font-extrabold uppercase tracking-[0.2em] text-white/86">{collectionLabel}</p>
+      </div>
+      <div className="flex flex-col justify-center p-7 sm:p-10">
+        <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#D97706]">{featuredLabel}</p>
+        <h3 className="mt-3 font-display text-4xl font-extrabold leading-tight text-[#1F2937] sm:text-5xl">{title}</h3>
+        <p className="mt-5 max-w-lg text-base leading-8 text-[#6B4A2A]">{item.description}</p>
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <span className="rounded-full bg-[#FFF0DA] px-5 py-3 text-lg font-extrabold text-[#C45A06]">Rs {Number(item.price).toLocaleString()}</span>
+          <span className="text-sm font-bold text-[#6B4A2A]">Rating {Number(item.rating || 4.8).toFixed(1)} / 5</span>
+        </div>
+        <motion.button
+          whileTap={{ scale: 0.97 }}
+          disabled={item.available === false}
+          onClick={() => addToCart({ cartId: `bakery-${item._id || title}`, name: title, category: item.category, type: 'Bakery item', price: Number(item.price || 0), image: item.image || imageBank.cake })}
+          className="mt-8 w-fit rounded-full bg-gradient-to-r from-[#D97706] to-[#F59E0B] px-7 py-4 text-sm font-extrabold uppercase tracking-[0.14em] text-white shadow-[0_18px_38px_rgba(217,119,6,0.26)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55"
+        >
+          {item.available === false ? 'Currently unavailable' : buttonLabel}
+        </motion.button>
+      </div>
+    </motion.article>
   )
 }
 

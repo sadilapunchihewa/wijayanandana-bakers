@@ -24,3 +24,18 @@ apiClient.interceptors.request.use(
   },
   (error) => Promise.reject(error),
 )
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const isUnauthorized = error?.response?.status === 401
+    const isAuthRequest = error?.config?.url?.startsWith('/auth/')
+
+    if (isUnauthorized && !isAuthRequest) {
+      window.localStorage.removeItem('wijaya_auth')
+      window.dispatchEvent(new Event('wijaya:auth-expired'))
+    }
+
+    return Promise.reject(error)
+  },
+)
